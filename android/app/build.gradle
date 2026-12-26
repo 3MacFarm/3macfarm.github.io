@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+def vCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+def vName = System.getenv("VERSION_NAME") ?: "1.0"
+
+android {
+    namespace 'com.threemac.farm'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.threemac.farm"
+        minSdk 26
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv("KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging {
+        resources { excludes += ['META-INF/*', 'META-INF/**'] }
+    }
+}
+
+dependencies {
+    implementation 'com.healthmarketscience.jackcess:jackcess:4.0.5'
+}

@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E3D">
+<title>إدارة الحظيرة</title>
+<style>
+:root{--dark:#1F4E3D;--acc:#2E7D5B;--gold:#C9A227;--bg:#F4F1EA;--card:#fff;--text:#1E2A24;--muted:#627068;--line:#DCE3DD;--light:#E1ECE4;--red:#B03A2E;--amber:#B87014;--blue:#29629B;--teal:#188080;--purple:#6E4896}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff;padding:10px 14px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header .row{display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:700}
+header .file{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:#cfe0d5}
+header .file b{color:#fff;font-weight:600;max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.b-edit{background:#2E7D5B;color:#fff;border:1px solid #6fbf98}.b-ro{background:#5a6660;color:#fff}
+.hbtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:7px 11px;font-weight:600;font-size:13px}
+.hbtn.save{background:var(--gold);color:#1e2a24}
+.gold-line{height:3px;background:var(--gold)}
+main{padding:12px 12px 90px;max-width:900px;margin:0 auto}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav.bottom button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--muted);padding:2px 6px;min-width:58px}
+nav.bottom button svg{width:23px;height:23px}
+nav.bottom button.on{color:var(--dark);font-weight:700}
+nav.bottom button.on svg{color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:600px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--card);border-radius:14px;padding:12px 12px 10px;border:1px solid var(--line);border-top:4px solid var(--c,var(--acc));text-align:center;cursor:pointer}
+.tile .n{font-size:28px;font-weight:800;color:var(--c,var(--dark));line-height:1.1}
+.tile .l{color:var(--muted);font-size:13px;margin-top:2px}
+.tile.wide{grid-column:span 2}
+h2{font-size:16px;margin:18px 2px 8px;color:var(--dark);display:flex;align-items:center;gap:8px}
+h2:after{content:"";flex:0 0 26px;height:3px;background:var(--gold);border-radius:2px;order:-1;display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.bars .r{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+.bars .k{width:70px;font-size:13.5px}
+.bars .bar{flex:1;height:12px;background:var(--light);border-radius:6px;overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bars .v{width:44px;text-align:left;font-weight:700;font-size:13.5px}
+.alrt{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.alrt:last-child{border-bottom:0}
+.cnt{min-width:30px;text-align:center;border-radius:12px;padding:2px 8px;font-weight:700;background:var(--light);color:var(--dark)}
+.cnt.hot{background:#FBE9D2;color:var(--amber)}
+.muted{color:var(--muted);font-size:12.5px}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;font-size:16px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;background:var(--acc);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--dark);border:1px solid var(--line)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #e6c4c0}
+.btn.gold{background:var(--gold);color:#1e2a24}
+.btn.block{display:block;width:100%;margin-top:8px}
+.list .it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.it .num{min-width:54px;height:54px;border-radius:12px;background:var(--light);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.it .num small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.it .num.m{background:#E3ECF6;color:var(--blue)}
+.it .num.out{background:#EEE;color:#888}
+.it .body{flex:1;min-width:0}
+.it .t{font-weight:700}
+.it .s{color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;background:var(--light);color:var(--dark);border-radius:10px;padding:2px 9px;font-size:12px;margin:2px 0 2px 4px}
+.chip.out{background:#eee;color:#777}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.seg button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.hero{background:linear-gradient(135deg,var(--dark),#2c6a52);color:#fff;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.hero .big{width:70px;height:70px;border-radius:16px;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.hero .big small{font-size:11px;font-weight:600;color:#cfe0d5}
+.hero .info{flex:1}.hero .info .t{font-size:17px;font-weight:700}.hero .info .s{color:#cfe0d5;font-size:13px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.stat .l{color:var(--muted);font-size:12px}.stat .v{font-weight:700;margin-top:2px}
+.stat.hl{border-color:#e8d79a;background:#FFFBEA}
+.rec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:7px;cursor:pointer}
+.rec .d{font-weight:700;color:var(--dark)}.rec .x{font-size:13px;color:var(--text);margin-top:2px}
+.fab{position:fixed;left:16px;bottom:78px;z-index:25;width:56px;height:56px;border-radius:18px;border:0;background:var(--gold);color:#1e2a24;font-size:30px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+table.rpt{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.rpt th{background:var(--light);color:var(--dark);padding:7px 6px;text-align:center;border-bottom:2px solid var(--acc);position:sticky;top:0}
+table.rpt td{padding:6px;text-align:center;border-bottom:1px solid #eef1ee}
+table.rpt tr:nth-child(even) td{background:#FAFBF9}
+table.rpt tr.g td{background:#F5ECD2;font-weight:700;color:var(--dark);text-align:right}
+table.rpt tr.sum td{background:var(--light);font-weight:700}
+table.rpt tr.tot td{background:var(--dark);color:#fff;font-weight:700}
+.rwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.rhead{background:var(--dark);color:#fff;border-radius:12px 12px 0 0;padding:12px 14px;border-bottom:3px solid var(--gold)}
+.rhead .t{font-size:17px;font-weight:700}.rhead .s{font-size:12px;color:#cfe0d5}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pane{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:2px 0 12px;color:var(--dark);font-size:17px}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:15px}
+.fld.chk{display:flex;align-items:center;gap:8px}.fld.chk label{margin:0;font-size:14px;color:var(--text)}
+.fld.chk input{width:22px;height:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e2a24;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.empty svg{width:64px;height:64px;color:#b9c7bd}
+.fileit .ic{width:44px;height:44px;border-radius:12px;background:#FFF4D6;color:var(--amber);display:flex;align-items:center;justify-content:center}
+.fileit.cur{border-color:var(--acc);box-shadow:0 0 0 2px #cfe6d8}
+.help h4{margin:0 0 8px;color:var(--dark)}.help p{margin:4px 0;line-height:1.75;white-space:pre-wrap}
+.note{background:#FFFBEA;border:1px solid #eedf9f;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:10px}
+.loading{position:fixed;inset:0;z-index:70;background:rgba(244,241,234,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--dark);font-weight:700}
+.spin{width:42px;height:42px;border:4px solid var(--light);border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pager{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+@media print{header,nav.bottom,.fab,.noprint{display:none!important}main{padding:0;max-width:none}.rwrap{border:0;overflow:visible}body{background:#fff}table.rpt th{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1 id="hTitle">إدارة الحظيرة</h1>
+    <button class="hbtn save" id="hSave" style="display:none" onclick="App.save()">حفظ</button>
+    <button class="hbtn" onclick="App.go('files')" aria-label="الملفات">الملفات</button>
+  </div>
+  <div class="file" id="hFile"></div>
+</header>
+<div class="gold-line"></div>
+<main id="main"></main>
+<button class="fab" id="fab" style="display:none" aria-label="إضافة">+</button>
+<nav class="bottom" id="nav">
+  <button data-s="home" onclick="App.go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button data-s="search" onclick="App.go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>بحث</button>
+  <button data-s="alerts" onclick="App.go('alerts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>التنبيهات</button>
+  <button data-s="reports" onclick="App.go('reports')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg>التقارير</button>
+  <button data-s="more" onclick="App.go('more')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>المزيد</button>
+</nav>
+<input type="file" id="fileIn" accept=".accdb,.mdb,application/msaccess,application/x-msaccess,application/octet-stream" style="display:none">
+<script>/*MDBREADER*/</script>
+<script>
+"use strict";
+const APP_VER = "1.0";
+const BR = window.CowBridge || null;          // Android bridge (edit + Google Drive)
+const DEMO_EDIT = /demoedit/.test(location.search);
+const $ = s => document.querySelector(s);
+const esc = v => (v === null || v === undefined) ? "" : String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DAY = 86400000;
+
+// ---------- names ----------
+const TB = {cows:"Cows in Farm Informations", breed:"Breeding Information", deliv:"Delivery Informations", milk:"Average Daily Milk Production", w:"The Weights", gen:"Genetics", udder:"Udder Informations", health:"الحالة الصحية", sales:"الجدول الأساسي", semen:"Industrial"};
+const TLABEL = {"Cows in Farm Informations":"الحيوانات","Breeding Information":"التلقيح","Delivery Informations":"الولادات","Average Daily Milk Production":"اللبن الشهري","The Weights":"الأوزان","Genetics":"الحالة التناسلية","Udder Informations":"الضرع","الحالة الصحية":"الحالة الصحية","Medicine":"مشتريات الأدوية","Medicyne Name":"أسماء الأدوية","Employment":"العمالة","الجدول الأساسي":"المبيعات","جدول المدينين":"المدينون","Fodder":"الأعلاف","Milk":"اللبن اليومي","Industrial":"السائل المنوي (الطلائق)","Farm Informations":"حالات الحظيرة","السلالة":"السلالات","Type":"الأنواع"};
+const FLABEL = {"Cow Number":"رقم الحيوان","Cow Numberr":"رقم الحيوان","CowType":"النوع","Cow Type":"النوع","Case":"الحالة","BIrthday":"تاريخ الميلاد","Birth weight":"وزن الميلاد","Father":"الأب","Mother":"الأم","Birth Type":"نوع الولادة","Weaning Date":"تاريخ الفطام","Weaning weight":"وزن الفطام","Dehorning":"نزع القرون","Tattooing":"الترقيم","Selling Date":"تاريخ البيع / التخلص","Selling Weight":"وزن البيع","Remarks":"ملاحظات","Service Date":"تاريخ التلقيح","Insemination/Server":"الطلوقة","Real Dry":"التجفيف الفعلي","Done":"منتهية","Result":"النتيجة","Delivery date":"تاريخ الولادة","Delivery Time":"وقت الولادة","Delivery case":"حالة الولادة","Presentation":"الوضع","Descention of Placenta":"نزول المشيمة","Calf Sex and Identity":"جنس العجل","Calf Number":"رقم العجل","Mother weight after Delivery":"وزن الأم بعد الولادة","Calf weight":"وزن العجل","Procela":"بروسيلا","Monthly Milk Production":"اللبن الشهري (كجم)","Monthly date":"الشهر","Delivery Number":"رقم الموسم","Delivery Date":"تاريخ الولادة","Actual Drying Date":"تاريخ التجفيف","wight":"الوزن (كجم)","wight date":"تاريخ الوزن","Period":"المرحلة","Genital Case":"الحالة التناسلية","Heat Synchronization":"التزامن","Case date":"التاريخ","Treatment":"العلاج","Hormone":"الهرمون","Date":"التاريخ","Name":"الاسم","Type":"النوع","Weaght":"الوزن","Total":"الإجمالي","Commission":"العمولة","Transportation":"النقل","Other":"مصروفات أخرى","For Other":"بيان المصروفات","Befor":"رصيد سابق","Additon":"إضافة","Paid":"مدفوع","Employee Name":"اسم العامل","Jop":"الوظيفة","Presence Date":"تاريخ الحضور","Stay Date":"تاريخ التثبيت","Leave Date":"تاريخ الترك","Nots":"ملاحظات","Quantity":"الكمية","Price":"السعر","Medicine Name":"اسم الدواء","Medicine Type":"نوع الدواء","Date bying":"تاريخ الشراء","Notes":"ملاحظات","Fodder Kind":"نوع العلف","Code":"الكود","Insemination Name":"اسم الطلوقة","Difficult":"الصعوبة","Amount":"الكمية","Place":"المكان","Sickness case":"الحالة المرضية","Temperetur":"الحرارة","Diagneses":"التشخيص","Treatment Period":"مدة العلاج","Rasult":"النتيجة","Beginning Treatment Date":"بداية العلاج","Right Anterior":"أمامي أيمن","Right Posterior":"خلفي أيمن","Left Anterior":"أمامي أيسر","Left Posterior":"خلفي أيسر","Cows Number":"عدد الأبقار","Average Milk":"متوسط اللبن","Total Milk":"إجمالي اللبن"};
+const fl = n => FLABEL[n] || n;
+const tl = n => TLABEL[n] || n;
+const HIDDEN_T = n => /^(MSys|USys|tblCP_|Import_|~)/.test(n) || n === "Paste Errors" || n === "أخطاء اللصق";
+const OUT = "تخلص", FEM = "أنثى", FEM2 = "أنثي", MALE = "ذكر";
+
+// ---------- state ----------
+const S = { files: [], cur: null, T: {}, editable: false, dirty: 0, screen: "home", arg: null, seg: {} };
+
+// ---------- utils ----------
+function toast(m, ms = 2600) { const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+function loading(on, msg) { let l = $("#ld"); if (on) { if (!l) { l = document.createElement("div"); l.id = "ld"; l.className = "loading"; document.body.appendChild(l); } l.innerHTML = '<div class="spin"></div><div>' + esc(msg || "جاري التحميل...") + "</div>"; } else if (l) l.remove(); }
+function D(v) { if (v === null || v === undefined || v === "") return null; if (v instanceof Date) return isNaN(v) ? null : v; const d = new Date(v); return isNaN(d) ? null : d; }
+function fd(v) { const d = D(v); if (!d) return "-"; const y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate(); return "\u2066" + y + "\u2011" + String(m).padStart(2, "0") + "\u2011" + String(dd).padStart(2, "0") + "\u2069"; }
+function fdi(v) { return fd(v).replace(/[\u2066\u2069]/g, "").replace(/\u2011/g, "-"); }
+function days(a, b) { return Math.round((b - a) / DAY); }
+function today() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+function nf(v, dec = 0) { if (v === null || v === undefined || v === "" || isNaN(v)) return "-"; return Number(v).toLocaleString("en-US", { maximumFractionDigits: dec, minimumFractionDigits: 0 }); }
+function rows(t) { return (S.T[t] && S.T[t].rows) || []; }
+function cols(t) { return (S.T[t] && S.T[t].cols) || []; }
+function isF(s) { return s === FEM || s === FEM2; }
+function sameSex(a, b) { return a === b || (isF(a) && isF(b)); }
+function ageTxt(b, end) { const d = D(b); if (!d) return "-"; const e = D(end) || new Date(); let m = (e.getFullYear() - d.getFullYear()) * 12 + e.getMonth() - d.getMonth(); if (e.getDate() < d.getDate()) m--; if (m < 0) m = 0; return Math.floor(m / 12) + " سنة " + (m % 12) + " شهر"; }
+function monthsBetween(b, e) { const d = D(b), x = D(e); if (!d || !x) return null; return (x.getFullYear() - d.getFullYear()) * 12 + x.getMonth() - d.getMonth(); }
+
+// ---------- files (web: IndexedDB; android: bridge) ----------
+const IDB = {
+  db: null,
+  open() { return new Promise((res, rej) => { if (this.db) return res(this.db); const r = indexedDB.open("cowshed", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); }); },
+  async put(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("files", "readwrite"); t.objectStore("files").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("files"); const q = t.objectStore("files").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async del(k) { const db = await this.open(); return new Promise(res => { const t = db.transaction("files", "readwrite"); t.objectStore("files").delete(k); t.oncomplete = res; }); }
+};
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+const Files = {
+  list() { if (BR) { try { return JSON.parse(BR.listFiles()); } catch (e) { return []; } } return lsGet("cow_files", []); },
+  saveList(l) { if (!BR) lsSet("cow_files", l); },
+  addPicked() { if (BR) { BR.pickFile(); } else { $("#fileIn").click(); } },
+  addLink() {
+    const u = prompt("الصق رابط الملف من Google Drive\n(الرابط يفتح الملف للقراءة فقط إلا إذا أضفته من «إضافة من Google Drive»)");
+    if (!u) return;
+    if (BR) { loading(true, "جاري تنزيل الملف..."); BR.addLink(u); } else toast("الإضافة بالرابط متاحة في تطبيق الأندرويد");
+  },
+  rename(id) { const f = S.files.find(x => x.id === id); const n = prompt("اسم الملف في القائمة", f ? f.label : ""); if (!n) return; if (BR) BR.renameFile(id, n); else { f.label = n; this.saveList(S.files); } App.refreshFiles(); },
+  remove(id) { if (!confirm("إزالة الملف من القائمة؟ (لن يُحذف من Google Drive)")) return; if (BR) BR.removeFile(id); else { S.files = S.files.filter(x => x.id !== id); this.saveList(S.files); IDB.del(id); } if (S.cur && S.cur.id === id) { S.cur = null; S.T = {}; } App.refreshFiles(); App.go("files"); },
+  lock(id) { const f = S.files.find(x => x.id === id); if (!f) return; const v = !f.lock; if (BR) BR.setLock(id, v); else { f.lock = v; this.saveList(S.files); } App.refreshFiles(); if (S.cur && S.cur.id === id && BR) { if (S.dirty && v) { toast("احفظ التعديلات أولاً ثم اقفل الملف"); BR.setLock(id, false); App.refreshFiles(); return; } App.open(id); return; } App.go("files"); }
+};
+
+$("#fileIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  loading(true, "جاري قراءة الملف...");
+  const buf = await f.arrayBuffer();
+  const id = "f" + Date.now();
+  try { await IDB.put(id, buf); } catch (err) {}
+  const l = Files.list().filter(x => x.name !== f.name);
+  l.unshift({ id, label: f.name.replace(/\.(accdb|mdb)$/i, ""), name: f.name, size: f.size, added: Date.now(), canWrite: false });
+  Files.saveList(l); S.files = l;
+  e.target.value = "";
+  await App.openWeb(id, buf);
+});
+
+// ---------- loading a database ----------
+function normType(t) { t = String(t || "").toLowerCase(); if (/date/.test(t)) return "datetime"; if (/bool|yes/.test(t)) return "boolean"; if (/memo|text|char|string/.test(t)) return t.indexOf("memo") >= 0 ? "memo" : "text"; if (/long|int|byte|short/.test(t)) return "long"; if (/float|double|single|numeric|money|currency|decimal/.test(t)) return "double"; return t; }
+function loadFromReader(rd) {
+  const T = {};
+  for (const name of rd.getTableNames()) {
+    if (/^(MSys|~)/.test(name)) continue;
+    try {
+      const t = rd.getTable(name);
+      const cs = t.getColumns().map(c => ({ name: c.name, type: normType(c.type), auto: !!c.autoLong || !!c.autoUUID }));
+      const data = t.getData();
+      data.forEach((r, i) => { r._rid = String(i); });
+      T[name] = { cols: cs, rows: data };
+    } catch (e) { console.log("table", name, e); }
+  }
+  return T;
+}
+function fixDates(T) {
+  for (const n in T) { const dc = T[n].cols.filter(c => c.type === "datetime").map(c => c.name); if (!dc.length) continue; for (const r of T[n].rows) for (const c of dc) if (r[c] && !(r[c] instanceof Date)) r[c] = D(r[c]); }
+}
+
+// ---------- Android callbacks ----------
+window.__cow = {
+  picked(json) { loading(false); App.refreshFiles(); const r = JSON.parse(json || "{}"); if (r.error) { toast(r.error, 4000); return; } if (r.id) App.open(r.id); },
+  opened(json) {
+    const m = JSON.parse(json);
+    if (m.error) { loading(false); toast(m.error, 5000); App.go("files"); return; }
+    const T = {};
+    for (const name of m.tables) { try { T[name] = JSON.parse(BR.getTable(name)); } catch (e) { console.log(e); } }
+    fixDates(T);
+    S.T = T; S.cur = m.file; S.dirty = m.pending || 0;
+    S.editable = !!m.file.canWrite && !m.file.lock;
+    loading(false); App.header(); App.go("home");
+    if (m.pending) toast("يوجد " + m.pending + " تعديل لم يُحفظ في Google Drive بعد", 4000);
+    if (m.notice) toast(m.notice, 5000);
+  },
+  saved(json) {
+    loading(false); const r = JSON.parse(json || "{}");
+    if (r.ok) { S.dirty = 0; App.header(); toast("تم الحفظ في Google Drive ✔"); }
+    else if (r.conflict) { if (confirm("الملف تغيّر على Google Drive من جهاز آخر منذ فتحه.\n\nلن يتم الحفظ حتى لا تضيع تعديلات الجهاز الآخر.\nهل تريد حفظ تعديلاتك كنسخة جديدة منفصلة في Google Drive؟")) { loading(true, "جاري الحفظ كنسخة جديدة..."); BR.saveAsCopy(); } }
+    else toast("لم يتم الحفظ: " + (r.error || ""), 5000);
+  },
+  back() { if ($(".sheet")) { $(".sheet").remove(); return true; } if (S.screen !== "home" && S.cur) { App.go(S.screen === "card" || S.screen === "table" || S.screen === "report" ? (S.prev || "home") : "home"); return true; } return false; }
+};
+
+// ---------- computations ----------
+const C = {
+  inFarm() { return rows(TB.cows).filter(r => r.Case !== OUT); },
+  byCase() { const m = {}; for (const r of this.inFarm()) { const k = r.Case || "-"; m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]); },
+  cowIndex() { if (S._ci) return S._ci; const m = new Map(); for (const r of rows(TB.cows)) m.set(r["Cow Number"] + "|" + (isF(r.CowType) ? FEM : r.CowType), r); S._ci = m; return m; },
+  cow(n, s) { return this.cowIndex().get(n + "|" + (isF(s) ? FEM : s)); },
+  openPregnant() {
+    const t = today(), out = [];
+    for (const b of rows(TB.breed)) {
+      if (b.Done || b.Result !== "T") continue;
+      const c = this.cow(b["Cow Numberr"], b["Cow Type"]); if (!c || c.Case === OUT) continue;
+      const sd = D(b["Service Date"]); if (!sd) continue;
+      out.push({ n: b["Cow Numberr"], s: b["Cow Type"], breed: c["السلالة"], cs: c.Case, sd, sire: b["Insemination/Server"], dry: new Date(+sd + 210 * DAY), calv: new Date(+sd + 275 * DAY), left: days(t, new Date(+sd + 275 * DAY)) });
+    }
+    return out.sort((a, b) => a.calv - b.calv);
+  },
+  openServices(minD, maxD) {
+    const t = today(), out = [];
+    for (const b of rows(TB.breed)) {
+      if (b.Done || (b.Result !== null && b.Result !== undefined && b.Result !== "")) continue;
+      const c = this.cow(b["Cow Numberr"], b["Cow Type"]); if (!c || c.Case === OUT) continue;
+      const sd = D(b["Service Date"]); if (!sd) continue;
+      const dd = days(sd, t); if (dd >= minD && dd <= maxD) out.push({ n: b["Cow Numberr"], s: b["Cow Type"], cs: c.Case, sd, dd, sire: b["Insemination/Server"] });
+    }
+    return out.sort((a, b) => a.sd - b.sd);
+  },
+  alerts() {
+    const t = today(), P = this.openPregnant();
+    const lastW = new Map(); for (const w of rows(TB.w)) { const k = w["Cow Number"] + "|" + (isF(w["Cow Type"]) ? FEM : w["Cow Type"]); const d = D(w["wight date"]); if (d && (!lastW.has(k) || d > lastW.get(k))) lastW.set(k, d); }
+    const noW = this.inFarm().filter(c => ["رضيع", "فطام", "نامية", "تسمين"].includes(c.Case)).map(c => ({ c, lw: lastW.get(c["Cow Number"] + "|" + (isF(c.CowType) ? FEM : c.CowType)) })).filter(x => !x.lw || x.lw < new Date(+t - 60 * DAY));
+    const wean = this.inFarm().filter(c => c.Case === "رضيع" && !D(c["Weaning Date"]) && D(c.BIrthday) && days(D(c.BIrthday), t) > 90);
+    return [
+      { k: "ولادات متوقعة", d: "عشار موعد ولادتها خلال 60 يوماً (أو متأخرة حتى 30 يوماً)", items: P.filter(x => x.left >= -30 && x.left <= 60).map(x => ({ n: x.n, s: x.s, t: "الولادة: " + fd(x.calv) + "  (" + (x.left >= 0 ? "بعد " + x.left + " يوم" : "متأخرة " + (-x.left) + " يوم") + ")", sub: x.cs + " • تلقيح " + fd(x.sd) + " • " + (x.sire || "") })) },
+      { k: "تجفيف مستحق", d: "حلاب عشار موعد تجفيفها خلال 21 يوماً", items: P.filter(x => x.cs === "حلاب" && days(t, x.dry) >= -7 && days(t, x.dry) <= 21).map(x => ({ n: x.n, s: x.s, t: "التجفيف: " + fd(x.dry), sub: "الولادة المتوقعة " + fd(x.calv) })) },
+      { k: "جس حمل مستحق", d: "تلقيح بدون نتيجة مر عليه 35–60 يوماً", items: this.openServices(35, 60).map(x => ({ n: x.n, s: x.s, t: "مر " + x.dd + " يوم على التلقيح", sub: fd(x.sd) + " • " + (x.sire || "") })) },
+      { k: "متابعة الشياع", d: "تلقيح بدون نتيجة مر عليه 18–24 يوماً", items: this.openServices(18, 24).map(x => ({ n: x.n, s: x.s, t: "مر " + x.dd + " يوم على التلقيح", sub: fd(x.sd) })) },
+      { k: "بدون وزن حديث", d: "رضيع / فطام / نامية / تسمين لم يوزن منذ 60 يوماً", items: noW.map(x => ({ n: x.c["Cow Number"], s: x.c.CowType, t: x.c.Case + " • آخر وزن: " + fd(x.lw), sub: "الميلاد " + fd(x.c.BIrthday) })) },
+      { k: "فطام متأخر", d: "رضيع عمره أكثر من 90 يوماً ولم يُسجل فطامه", items: wean.map(c => ({ n: c["Cow Number"], s: c.CowType, t: "العمر " + days(D(c.BIrthday), t) + " يوم", sub: "الميلاد " + fd(c.BIrthday) })) }
+    ];
+  },
+  lastDate(t, f) { let m = null; for (const r of rows(t)) { const d = D(r[f]); if (d && (!m || d > m)) m = d; } return m; }
+};
+
+// ---------- reports ----------
+function yearOf(v) { const d = D(v); return d ? d.getFullYear() : null; }
+function groupSum(list, keyFn, init, add) { const m = new Map(); for (const r of list) { const k = keyFn(r); if (k === null || k === undefined) continue; if (!m.has(k)) m.set(k, init()); add(m.get(k), r); } return m; }
+const R = [
+  { id: "inv", t: "جرد الحظيرة الحالي", y: false, build(f) {
+      let L = C.inFarm(); if (f && f.case) L = L.filter(r => r.Case === f.case); if (f && f.male) L = L.filter(r => r.CowType === MALE);
+      L = L.slice().sort((a, b) => (a.Case || "").localeCompare(b.Case || "", "ar") || a["Cow Number"] - b["Cow Number"]);
+      return { cols: ["الرقم", "النوع", "السلالة", "تاريخ الميلاد", "العمر", "الأب", "الأم", "ملاحظات"], group: r => r.Case, rows: L.map(r => ({ g: r.Case, v: [r["Cow Number"], r.CowType, r["السلالة"] || "", fd(r.BIrthday), ageTxt(r.BIrthday), r.Father || "", r.Mother || "", r.Remarks || ""] })) };
+  } },
+  { id: "preg", t: "العشار ومواعيد التجفيف والولادة", y: false, build() {
+      return { cols: ["الرقم", "السلالة", "الحالة", "تاريخ التلقيح", "الطلوقة", "التجفيف", "الولادة", "أيام للولادة"], rows: C.openPregnant().map(x => ({ v: [x.n, x.breed || "", x.cs, fd(x.sd), x.sire || "", fd(x.dry), fd(x.calv), x.left] })) };
+  } },
+  { id: "milk", t: "إنتاج اللبن الشهري", y: true, build(f) {
+      const m = groupSum(rows(TB.milk).filter(r => D(r["Monthly date"]) && (!f.year || yearOf(r["Monthly date"]) == f.year)), r => { const d = D(r["Monthly date"]); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }, () => ({ n: 0, s: 0 }), (a, r) => { a.n++; a.s += Number(r["Monthly Milk Production"]) || 0; });
+      const L = [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+      return { cols: ["الشهر", "عدد الأبقار", "إجمالي اللبن", "متوسط يومي للبقرة"], sum: [2], avg: [3], group: r => r.g, rows: L.map(([k, a]) => ({ g: k.slice(0, 4), v: [k, a.n, a.s, Math.round(a.s / a.n / 30 * 10) / 10] })) };
+  } },
+  { id: "sales", t: "المبيعات السنوية", y: true, build(f) {
+      const m = groupSum(rows(TB.sales).filter(r => D(r.Date) && (!f.year || yearOf(r.Date) == f.year)), r => yearOf(r.Date) + "|" + (r.Type || "-"), () => ({ c: 0, h: 0, w: 0, t: 0, e: 0 }), (a, r) => { a.c++; a.h += +r.Number || 0; a.w += +r.Weaght || 0; a.t += +r.Total || 0; a.e += (+r.Commission || 0) + (+r.Transportation || 0) + (+r.Other || 0); });
+      const L = [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+      return { cols: ["النوع", "العمليات", "الرؤوس", "الوزن", "الإجمالي", "المصروفات", "الصافي"], sum: [1, 2, 3, 4, 5, 6], group: r => r.g, rows: L.map(([k, a]) => { const [y, t] = k.split("|"); return { g: y, v: [t, a.c, a.h, a.w, a.t, a.e, a.t - a.e] }; }) };
+  } },
+  { id: "deliv", t: "إحصائية الولادات السنوية", y: true, build(f) {
+      const m = groupSum(rows(TB.deliv).filter(r => D(r["Delivery date"]) && (!f.year || yearOf(r["Delivery date"]) == f.year)), r => yearOf(r["Delivery date"]), () => ({ n: 0, m: 0, f: 0, tw: 0, d: 0, w: 0, wc: 0 }), (a, r) => { a.n++; const s = r["Calf Sex and Identity"] || ""; if (s.indexOf("ذكر") >= 0) a.m++; if (s.indexOf("أنث") >= 0) a.f++; const bt = r["Birth Type"] || ""; if (/^(تو|تؤ)/.test(bt)) a.tw++; if (((r.Presentation || "") + (r.Remarks || "")).indexOf("نفوق") >= 0) a.d++; if (+r["Calf weight"] > 0) { a.w += +r["Calf weight"]; a.wc++; } });
+      const L = [...m.entries()].sort((a, b) => a[0] - b[0]);
+      return { cols: ["السنة", "الولادات", "ذكور", "إناث", "توائم", "نفوق", "متوسط وزن العجل"], sum: [1, 2, 3, 4, 5], rows: L.map(([y, a]) => ({ v: [y, a.n, a.m, a.f, a.tw, a.d, a.wc ? Math.round(a.w / a.wc * 10) / 10 : "-"] })) };
+  } },
+  { id: "disp", t: "التخلصات السنوية", y: true, build(f) {
+      const m = groupSum(rows(TB.cows).filter(r => r.Case === OUT && D(r["Selling Date"]) && (!f.year || yearOf(r["Selling Date"]) == f.year)), r => yearOf(r["Selling Date"]) + "|" + r.CowType, () => ({ n: 0, a: 0, ac: 0 }), (a, r) => { a.n++; const mm = monthsBetween(r.BIrthday, r["Selling Date"]); if (mm !== null) { a.a += mm; a.ac++; } });
+      const L = [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+      return { cols: ["النوع", "العدد", "متوسط العمر (شهر)"], sum: [1], group: r => r.g, rows: L.map(([k, a]) => { const [y, t] = k.split("|"); return { g: y, v: [t, a.n, a.ac ? Math.round(a.a / a.ac * 10) / 10 : "-"] }; }) };
+  } },
+  { id: "dq", t: "فحص جودة البيانات", y: false, build() {
+      const L = [], t = today();
+      for (const c of rows(TB.cows)) {
+        if (c.CowType === FEM2) L.push(["النوع مكتوب أنثي بدلاً من أنثى", c]);
+        if (c.Case !== OUT && D(c["Selling Date"])) L.push(["موجود بالحظيرة وله تاريخ بيع", c]);
+        if (!c["السلالة"]) L.push(["السلالة غير مسجلة", c]);
+        if (c.Case !== OUT && D(c.BIrthday) && t.getFullYear() - D(c.BIrthday).getFullYear() > 15) L.push(["بالحظيرة وعمره أكبر من 15 سنة", c]);
+        if (D(c["Weaning Date"]) && D(c.BIrthday) && D(c["Weaning Date"]) < D(c.BIrthday)) L.push(["تاريخ الفطام قبل تاريخ الميلاد", c]);
+        if (D(c["Selling Date"]) && D(c.BIrthday) && D(c["Selling Date"]) < D(c.BIrthday)) L.push(["تاريخ البيع قبل تاريخ الميلاد", c]);
+      }
+      for (const w of rows(TB.w)) if (!(+w.wight > 0 && +w.wight < 1200)) L.push(["وزن غير منطقي: " + (w.wight ?? 0) + " بتاريخ " + fd(w["wight date"]), { "Cow Number": w["Cow Number"], CowType: w["Cow Type"] }]);
+      L.sort((a, b) => a[0].localeCompare(b[0], "ar"));
+      return { cols: ["الرقم", "النوع", "المشكلة"], group: r => r.g, rows: L.map(([p, c]) => ({ g: p.replace(/:.*/, ""), v: [c["Cow Number"], c.CowType, p] })) };
+  } }
+];
+
+// ---------- rendering ----------
+const App = {
+  async init() {
+    S.files = Files.list();
+    if (BR) { const last = BR.lastFileId ? BR.lastFileId() : ""; if (last) return this.open(last); return this.go("files"); }
+    const lastId = lsGet("cow_last", null);
+    if (lastId && S.files.find(f => f.id === lastId)) { const buf = await IDB.get(lastId).catch(() => null); if (buf) return this.openWeb(lastId, buf); }
+    this.go("files");
+  },
+  refreshFiles() { S.files = Files.list(); },
+  open(id) {
+    if (S.dirty && S.cur && S.cur.id !== id && !confirm("توجد تعديلات لم تُحفظ في الملف الحالي. فتح ملف آخر الآن؟ (تبقى التعديلات محفوظة على الموبايل)")) return;
+    if (BR) { loading(true, "جاري فتح الملف..."); BR.openFile(id); return; }
+    IDB.get(id).then(buf => { if (buf) this.openWeb(id, buf); else toast("الملف غير موجود، أضفه مرة أخرى"); });
+  },
+  async openWeb(id, buf) {
+    loading(true, "جاري قراءة الملف...");
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      const rd = new MDBReader(Buffer.from(buf));
+      S.T = loadFromReader(rd); S._ci = null;
+      S.cur = S.files.find(f => f.id === id) || { id, label: "ملف" };
+      S.editable = DEMO_EDIT; S.dirty = 0;
+      lsSet("cow_last", id);
+      loading(false); this.header(); this.go("home");
+    } catch (e) { loading(false); toast("تعذّر قراءة الملف: " + e.message, 5000); this.go("files"); }
+  },
+  header() {
+    const f = S.cur;
+    $("#hFile").innerHTML = f ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/></svg><b>' + esc(f.label) + "</b>" + (S.editable ? '<span class="badge b-edit">تعديل</span>' : '<span class="badge b-ro">قراءة فقط</span>') : '<span>لم يتم اختيار ملف</span>';
+    const sv = $("#hSave"); sv.style.display = S.dirty ? "" : "none"; sv.textContent = "حفظ (" + S.dirty + ")";
+  },
+  go(screen, arg) {
+    if (!S.cur && !["files", "help", "more"].includes(screen)) screen = "files";
+    if (["card", "table", "report"].includes(screen) && !["card", "table", "report"].includes(S.screen)) S.prev = S.screen;
+    S.screen = screen; S.arg = arg;
+    document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.s === screen || (screen === "card" && b.dataset.s === "search") || (["table", "tables", "files", "help"].includes(screen) && b.dataset.s === "more") || (screen === "report" && b.dataset.s === "reports")));
+    $("#fab").style.display = "none";
+    const fn = this["s_" + screen]; $("#main").innerHTML = fn ? fn.call(this, arg) : "";
+    if (this["after_" + screen]) this["after_" + screen](arg);
+    window.scrollTo(0, 0);
+  },
+
+  // ----- files
+  s_files() {
+    S.files = Files.list();
+    let h = '<h2>ملفات قواعد البيانات</h2>';
+    if (!S.files.length) h += '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v6M9 13h6"/></svg><p>لم تتم إضافة أي ملف بعد.<br>أضف ملف الحظيرة (.accdb) من Google Drive.</p></div>';
+    h += '<div class="list">' + S.files.map(f => '<div class="it fileit' + (S.cur && S.cur.id === f.id ? " cur" : "") + '"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div class="body" onclick="App.open(\'' + f.id + '\')"><div class="t">' + esc(f.label) + "</div><div class=\"s\">" + esc(f.name || "") + (f.size ? " • " + (f.size / 1048576).toFixed(1) + " ميجا" : "") + "</div><div>" + (BR ? (f.canWrite && !f.lock ? '<span class="badge b-edit">تعديل</span>' : '<span class="badge b-ro">قراءة فقط</span>') : "") + (f.lock ? ' <span class="chip">مقفل للقراءة</span>' : "") + (f.source === "link" ? ' <span class="chip">من رابط</span>' : "") + '</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sec" style="padding:6px 10px" onclick="Files.rename(\'' + f.id + '\')">تسمية</button>' + (BR ? '<button class="btn sec" style="padding:6px 10px" onclick="Files.lock(\'' + f.id + '\')">' + (f.lock ? "فتح القفل" : "قفل") + "</button>" : "") + '<button class="btn danger" style="padding:6px 10px" onclick="Files.remove(\'' + f.id + '\')">إزالة</button></div></div>').join("") + "</div>";
+    h += '<button class="btn block" onclick="Files.addPicked()">＋ ' + (BR ? "إضافة ملف من Google Drive" : "اختيار ملف من الجهاز") + "</button>";
+    if (BR) h += '<button class="btn sec block" onclick="Files.addLink()">إضافة من رابط Google Drive (قراءة فقط)</button>';
+    h += '<div class="note" style="margin-top:14px">' + (BR ? "• عند الإضافة من Google Drive: إذا كان لحسابك صلاحية تعديل الملف يفتح للتعديل، وإلا يفتح للقراءة فقط.<br>• يمكنك إضافة أكثر من ملف والتنقل بينها.<br>• لا تعدّل نفس الملف من الكمبيوتر والموبايل في نفس الوقت." : "• هذه نسخة الكمبيوتر: للعرض فقط. التعديل يتم من برنامج Access أو من تطبيق الأندرويد.<br>• يمكنك اختيار أكثر من ملف والتنقل بينها.") + "</div>";
+    return h;
+  },
+
+  // ----- home
+  s_home() {
+    const inF = C.inFarm(), cnt = c => inF.filter(r => r.Case === c).length;
+    const tiles = [["بالحظيرة الآن", inF.length, "--dark", ""], ["حلاب", cnt("حلاب"), "--acc", "حلاب"], ["بالغة", cnt("بالغة"), "--blue", "بالغة"], ["نامية", cnt("نامية"), "--teal", "نامية"], ["رضيع وفطام", cnt("رضيع") + cnt("فطام"), "--gold", "رضيع"], ["تسمين", cnt("تسمين"), "--amber", "تسمين"], ["ذكور بالحظيرة", inF.filter(r => r.CowType === MALE).length, "--purple", "__m"]];
+    let h = '<div class="search"><input id="q0" placeholder="ابحث برقم الحيوان أو جزء منه..." inputmode="search" onkeydown="if(event.key===\'Enter\')App.go(\'search\',this.value)"><button class="btn" onclick="App.go(\'search\',$(\'#q0\').value)">بحث</button></div>';
+    h += '<div class="tiles">' + tiles.map((t, i) => '<div class="tile' + (i === 0 ? " wide" : "") + '" style="--c:var(' + t[2] + ')" onclick="App.tile(\'' + t[3] + '\')"><div class="n">' + nf(t[1]) + '</div><div class="l">' + t[0] + "</div></div>").join("") + "</div>";
+    const bc = C.byCase(), mx = Math.max(1, ...bc.map(x => x[1]));
+    h += '<h2>توزيع القطيع حسب الحالة</h2><div class="card bars">' + bc.map(([k, v]) => '<div class="r" onclick="App.tile(\'' + esc(k) + '\')"><span class="k">' + esc(k) + '</span><span class="bar"><i style="width:' + Math.round(v / mx * 100) + '%"></i></span><span class="v">' + v + "</span></div>").join("") + "</div>";
+    const A = C.alerts();
+    h += '<h2>التنبيهات</h2><div class="card">' + A.map((a, i) => '<div class="alrt" onclick="S.seg.alerts=' + i + ';App.go(\'alerts\')"><span>' + a.k + '</span><span class="cnt' + (a.items.length ? " hot" : "") + '">' + a.items.length + "</span></div>").join("") + "</div>";
+    h += '<div class="muted" style="text-align:center;margin-top:10px">آخر وزن مسجل: ' + fd(C.lastDate(TB.w, "wight date")) + " • آخر تلقيح مسجل: " + fd(C.lastDate(TB.breed, "Service Date")) + " • الإصدار " + APP_VER + "</div>";
+    return h;
+  },
+  tile(c) { const f = c === "__m" ? { male: 1 } : c ? { case: c } : {}; this.go("report", { id: "inv", f }); },
+
+  // ----- search
+  s_search(q) {
+    return '<div class="search"><input id="q" value="' + esc(q || "") + '" placeholder="رقم أو جزء منه، أو اسم الأب، الأم، السلالة..." inputmode="search" autofocus></div><div class="muted" id="qc"></div><div class="list" id="qr"></div>';
+  },
+  after_search(q) { const i = $("#q"); i.addEventListener("input", () => this.doSearch(i.value)); this.doSearch(q || ""); if (!q) setTimeout(() => i.focus(), 50); },
+  doSearch(q) {
+    q = (q || "").trim(); const box = $("#qr");
+    if (!q) { $("#qc").textContent = "اكتب رقماً أو جزءاً منه للبحث"; box.innerHTML = ""; return; }
+    const ql = q.toLowerCase();
+    let L = rows(TB.cows).filter(r => String(r["Cow Number"]).indexOf(q) >= 0 || ["Father", "Mother", "السلالة", "Remarks", "Birth Type"].some(f => r[f] && String(r[f]).toLowerCase().indexOf(ql) >= 0));
+    L.sort((a, b) => ((String(a["Cow Number"]) === q ? 0 : 1) - (String(b["Cow Number"]) === q ? 0 : 1)) || ((a.Case === OUT) - (b.Case === OUT)) || a["Cow Number"] - b["Cow Number"]);
+    $("#qc").textContent = "عدد النتائج: " + L.length + (L.length > 200 ? " (يظهر أول 200)" : "");
+    box.innerHTML = L.slice(0, 200).map(r => this.cowItem(r)).join("");
+  },
+  cowItem(r) {
+    const out = r.Case === OUT, m = r.CowType === MALE;
+    return '<div class="it" onclick="App.card(' + r["Cow Number"] + ",'" + esc(r.CowType) + '\')"><div class="num' + (out ? " out" : m ? " m" : "") + '">' + esc(r["Cow Number"]) + "<small>" + esc(r.CowType) + '</small></div><div class="body"><div class="t">' + esc(r["السلالة"] || "-") + ' <span class="chip' + (out ? " out" : "") + '">' + esc(r.Case || "-") + '</span></div><div class="s">الميلاد ' + fd(r.BIrthday) + (r.Father ? " • الأب " + esc(r.Father) : "") + (r.Mother ? " • الأم " + esc(r.Mother) : "") + (r.Remarks ? " • " + esc(r.Remarks) : "") + "</div></div></div>";
+  },
+
+  // ----- animal card
+  card(n, s) { this.go("card", { n: Number(n), s }); },
+  s_card(a) {
+    const c = C.cow(a.n, a.s);
+    if (!c) return '<div class="empty">لم يتم العثور على الحيوان رقم ' + esc(a.n) + "</div>";
+    const n = a.n, s = c.CowType, same = (r, nf_) => r[nf_] == n && sameSex(r["Cow Type"], s);
+    const del = rows(TB.deliv).filter(r => same(r, "Cow Number")), br = rows(TB.breed).filter(r => same(r, "Cow Numberr")), mk = rows(TB.milk).filter(r => same(r, "Cow Number")), ws = rows(TB.w).filter(r => same(r, "Cow Number")), gn = rows(TB.gen).filter(r => same(r, "Cow Number"));
+    const kids = rows(TB.cows).filter(r => isF(s) && String(r.Mother || "").trim() === String(n));
+    const lastBy = (L, f) => L.reduce((m, r) => { const d = D(r[f]); return d && (!m || d > D(m[f])) ? r : m; }, null);
+    const ld = lastBy(del, "Delivery date"), lb = lastBy(br, "Service Date"), lw = lastBy(ws, "wight date");
+    const preg = br.filter(r => !r.Done && r.Result === "T").reduce((m, r) => { const d = D(r["Service Date"]); return d && (!m || d > m) ? d : m; }, null);
+    const milkT = mk.reduce((t, r) => t + (+r["Monthly Milk Production"] || 0), 0);
+    const vac = cols(TB.cows).filter(cc => cc.type === "boolean" && c[cc.name] === true).map(cc => ({ Dehorning: "نزع القرون", Tattooing: "الترقيم", "Procela G1": "بروسيلا ج1", "Procela G2": "بروسيلا ج2", Did: "تم" }[cc.name] || cc.name));
+    S.card = { n, s, c };
+    let h = '<div class="hero"><div class="big">' + esc(n) + "<small>" + esc(s) + '</small></div><div class="info"><div class="t">' + esc(c["السلالة"] || "-") + " • " + esc(c.Case || "-") + '</div><div class="s">العمر: ' + ageTxt(c.BIrthday, c["Selling Date"]) + " • الميلاد " + fd(c.BIrthday) + "</div></div>" + (S.editable ? '<button class="hbtn" onclick="App.edit(TB.cows,\'' + c._rid + '\')">تعديل</button>' : "") + "</div>";
+    h += '<div class="stats">' +
+      st("الأب", c.Father) + st("الأم", c.Mother, c.Mother ? "App.card(" + Number(c.Mother) + ",'" + FEM + "')" : "") + st("وزن الميلاد", c["Birth weight"] ? c["Birth weight"] + " كجم" : "-") + st("نوع الولادة", c["Birth Type"]) + st("الفطام", fd(c["Weaning Date"]) + (c["Weaning weight"] ? " (" + c["Weaning weight"] + " كجم)" : "")) + st("البيع / التخلص", fd(c["Selling Date"])) +
+      (isF(s) ? st("عدد الولادات", del.length) + st("آخر ولادة", ld ? fd(ld["Delivery date"]) : "-") + st("آخر تلقيح", lb ? fd(lb["Service Date"]) + " (" + (lb.Result || "-") + ")" : "-") + (preg ? st("الولادة المتوقعة", fd(new Date(+preg + 275 * DAY)), "", true) + st("موعد التجفيف", fd(new Date(+preg + 210 * DAY)), "", true) : "") + st("إجمالي اللبن", nf(milkT) + " كجم") + st("المواليد", kids.length) : "") +
+      st("آخر وزن", lw ? lw.wight + " كجم (" + fd(lw["wight date"]) + ")" : "-") + "</div>";
+    if (c.Remarks) h += '<div class="note">' + esc(c.Remarks) + "</div>";
+    h += '<div class="card"><div class="muted" style="margin-bottom:4px">التحصينات والإجراءات</div>' + (vac.length ? vac.map(v => '<span class="chip">' + esc(v) + "</span>").join("") : '<span class="muted">لا يوجد</span>') + "</div>";
+    const tabs = isF(s) ? [["deliv", "الولادات", del.length], ["breed", "التلقيح", br.length], ["milk", "اللبن", mk.length], ["w", "الأوزان", ws.length], ["gen", "التناسلية", gn.length], ["kids", "المواليد", kids.length]] : [["w", "الأوزان", ws.length]];
+    const cur = (S.seg.card && tabs.find(t => t[0] === S.seg.card)) ? S.seg.card : tabs[0][0];
+    h += '<div class="seg">' + tabs.map(t => '<button class="' + (t[0] === cur ? "on" : "") + '" onclick="S.seg.card=\'' + t[0] + '\';App.go(\'card\',S.arg)">' + t[1] + " (" + t[2] + ")</button>").join("") + "</div>";
+    const srt = (L, f) => L.slice().sort((a, b) => (D(b[f]) || 0) - (D(a[f]) || 0));
+    const recs = {
+      deliv: () => srt(del, "Delivery date").map(r => rec(TB.deliv, r, fd(r["Delivery date"]) + " • " + (r["Delivery case"] || ""), "عجل " + (r["Calf Sex and Identity"] || "") + (r["Calf Number"] ? " رقم " + r["Calf Number"] : "") + (r["Calf weight"] ? " • " + r["Calf weight"] + " كجم" : "") + (r.Remarks ? " • " + r.Remarks : ""))),
+      breed: () => srt(br, "Service Date").map(r => rec(TB.breed, r, fd(r["Service Date"]) + " • " + (r["Insemination/Server"] || ""), "النتيجة: " + (r.Result || "-") + (r.Done ? " • منتهية" : " • مفتوحة") + (r.Remarks ? " • " + r.Remarks : ""))),
+      milk: () => srt(mk, "Monthly date").map(r => rec(TB.milk, r, fdi(r["Monthly date"]).slice(0, 7) + " • " + nf(r["Monthly Milk Production"]) + " كجم", "الموسم " + (r["Delivery Number"] || "-") + (r.Remarks ? " • " + r.Remarks : ""))),
+      w: () => srt(ws, "wight date").map(r => rec(TB.w, r, fd(r["wight date"]) + " • " + (r.wight ?? "-") + " كجم", (r.Period || "") + (r.Remarks ? " • " + r.Remarks : ""))),
+      gen: () => srt(gn, "Case date").map(r => rec(TB.gen, r, fd(r["Case date"]) + " • " + (r["Genital Case"] || ""), [r["Heat Synchronization"], r.Treatment, r.Hormone, r.Remarks].filter(Boolean).join(" • "))),
+      kids: () => srt(kids, "BIrthday").map(r => this.cowItem(r))
+    };
+    const L = recs[cur]();
+    h += L.length ? '<div class="list">' + L.join("") + "</div>" : '<div class="empty">لا توجد سجلات</div>';
+    if (cur === "kids") h += "";
+    return h;
+    function st(l, v, click, hl) { return '<div class="stat' + (hl ? " hl" : "") + '"' + (click ? ' onclick="' + click + '" style="cursor:pointer"' : "") + '><div class="l">' + l + '</div><div class="v">' + esc(v === null || v === undefined || v === "" ? "-" : v) + "</div></div>"; }
+    function rec(t, r, a, b) { return '<div class="rec" onclick="' + (S.editable ? "App.edit('" + esc(t) + "','" + r._rid + "')" : "") + '"><div class="d">' + esc(a) + '</div><div class="x">' + esc(b || "") + "</div></div>"; }
+  },
+  after_card() {
+    if (!S.editable || !S.card) return;
+    const f = $("#fab"); f.style.display = "";
+    f.onclick = () => {
+      const cur = S.seg.card || (isF(S.card.s) ? "deliv" : "w"), n = S.card.n, s = S.card.s, now = new Date();
+      const map = { deliv: [TB.deliv, { "Cow Number": n, "Cow Type": s, "Delivery date": now }], breed: [TB.breed, { "Cow Numberr": n, "Cow Type": s, "Service Date": now, Done: false }], milk: [TB.milk, { "Cow Number": n, "Cow Type": s, "Monthly date": now }], w: [TB.w, { "Cow Number": n, "Cow Type": s, "wight date": now }], gen: [TB.gen, { "Cow Number": n, "Cow Type": s, "Case date": now }], kids: [TB.cows, { Mother: String(n), BIrthday: now, Case: "رضيع" }] };
+      const m = map[cur] || map.w; this.edit(m[0], null, m[1]);
+    };
+  },
+
+  // ----- alerts
+  s_alerts() {
+    const A = C.alerts(), i = S.seg.alerts || 0, a = A[i];
+    let h = '<div class="seg">' + A.map((x, j) => '<button class="' + (j === i ? "on" : "") + '" onclick="S.seg.alerts=' + j + ';App.go(\'alerts\')">' + x.k + " (" + x.items.length + ")</button>").join("") + "</div>";
+    h += '<div class="muted" style="margin:2px 2px 8px">' + a.d + "</div>";
+    h += a.items.length ? '<div class="list">' + a.items.map(x => '<div class="it" onclick="App.card(' + x.n + ",'" + esc(x.s) + '\')"><div class="num' + (x.s === MALE ? " m" : "") + '">' + esc(x.n) + "<small>" + esc(x.s) + '</small></div><div class="body"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.sub || "") + "</div></div></div>").join("") + "</div>" : '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6L9 17l-5-5"/></svg><p>لا توجد تنبيهات في هذه القائمة</p></div>';
+    h += '<div class="muted" style="text-align:center">التنبيهات تعتمد على تسجيل البيانات أولاً بأول • آخر تلقيح مسجل: ' + fd(C.lastDate(TB.breed, "Service Date")) + "</div>";
+    return h;
+  },
+
+  // ----- reports
+  s_reports() {
+    return '<h2>التقارير</h2><div class="list">' + R.map(r => '<div class="it" onclick="App.go(\'report\',{id:\'' + r.id + '\',f:{}})"><div class="num" style="font-size:20px">' + rIcon() + '</div><div class="body"><div class="t">' + r.t + '</div><div class="s">' + (r.y ? "تقرير سنوي • يمكن التصفية بالسنة" : "معاينة • طباعة • PDF") + "</div></div></div>").join("") + "</div>";
+    function rIcon() { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'; }
+  },
+  s_report(a) {
+    const r = R.find(x => x.id === a.id), f = a.f || {};
+    const d = r.build(f);
+    const title = r.t + (f.case ? " — " + f.case : f.male ? " — الذكور" : "") + (f.year ? " — " + f.year : "");
+    let years = [];
+    if (r.y) { const src = { milk: [TB.milk, "Monthly date"], sales: [TB.sales, "Date"], deliv: [TB.deliv, "Delivery date"], disp: [TB.cows, "Selling Date"] }[r.id]; years = [...new Set(rows(src[0]).map(x => yearOf(x[src[1]])).filter(Boolean))].sort((x, y) => y - x); }
+    let h = '<div class="noprint" style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><button class="btn sec" onclick="App.go(\'reports\')">→ رجوع</button>' + (r.y ? '<select id="yr" class="btn sec" onchange="App.go(\'report\',{id:\'' + r.id + '\',f:{year:this.value||null}})"><option value="">كل السنوات</option>' + years.map(y => "<option" + (f.year == y ? " selected" : "") + ">" + y + "</option>").join("") + "</select>" : "") + '<span style="flex:1"></span><button class="btn gold" onclick="App.print(\'' + esc(title) + '\')">طباعة / PDF</button></div>';
+    h += '<div class="rhead"><div class="t">' + esc(title) + '</div><div class="s">إدارة الحظيرة • ' + esc(S.cur ? S.cur.label : "") + " • طبع في " + fd(new Date()) + " • عدد السطور: " + d.rows.length + "</div></div>";
+    h += '<div class="rwrap"><table class="rpt"><thead><tr>' + d.cols.map(c => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>";
+    const sum = d.sum || [], avg = d.avg || [], fmt = (v, j) => typeof v === "number" ? nf(v, avg.includes(j) ? 1 : 2) : esc(v);
+    const tot = d.cols.map(() => 0), totN = d.cols.map(() => 0);
+    let gk = null, g = null, gc = 0;
+    const flush = () => { if (gk === null) return; if (sum.length || avg.length) h += '<tr class="sum">' + d.cols.map((c, j) => "<td>" + (j === 0 ? "المجموع (" + gc + ")" : sum.includes(j) ? nf(g[j], 2) : avg.includes(j) ? nf(g[j] / gc, 1) : "") + "</td>").join("") + "</tr>"; };
+    for (const row of d.rows) {
+      if (d.group && row.g !== gk) { flush(); gk = row.g; g = d.cols.map(() => 0); gc = 0; h += '<tr class="g"><td colspan="' + d.cols.length + '">' + esc(gk) + "</td></tr>"; }
+      if (g) { gc++; row.v.forEach((v, j) => { if (typeof v === "number") g[j] += v; }); }
+      row.v.forEach((v, j) => { if (typeof v === "number") { tot[j] += v; totN[j]++; } });
+      h += "<tr>" + row.v.map((v, j) => "<td" + (d.cols[j] === "ملاحظات" || d.cols[j] === "المشكلة" ? ' style="text-align:right"' : "") + ">" + fmt(v, j) + "</td>").join("") + "</tr>";
+    }
+    if (d.group) flush();
+    h += '<tr class="tot">' + d.cols.map((c, j) => "<td>" + (j === 0 ? "الإجمالي العام (" + d.rows.length + ")" : sum.includes(j) ? nf(tot[j], 2) : avg.includes(j) && totN[j] ? nf(tot[j] / totN[j], 1) : "") + "</td>").join("") + "</tr>";
+    h += "</tbody></table></div>";
+    return h;
+  },
+  print(title) { if (BR && BR.printPage) BR.printPage(title); else window.print(); },
+
+  // ----- more
+  s_more() {
+    const it = (ic, t, s, on) => '<div class="it" onclick="' + on + '"><div class="num">' + ic + '</div><div class="body"><div class="t">' + t + '</div><div class="s">' + s + "</div></div></div>";
+    const svg = p => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + p + "</svg>";
+    return '<h2>المزيد</h2><div class="list">' +
+      it(svg('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/>'), "ملفات قواعد البيانات", "إضافة ملف • التنقل بين الملفات • الصلاحيات", "App.go('files')") +
+      it(svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'), "كل الجداول", S.editable ? "عرض وإضافة وتعديل وحذف السجلات في كل الجداول" : "عرض السجلات في كل الجداول", "App.go('tables')") +
+      it(svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>'), "شرح البرنامج", "طريقة الاستخدام • الإصدار " + APP_VER, "App.go('help')") +
+      (S.dirty && BR ? it(svg('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8"/>'), "حفظ التعديلات في Google Drive", S.dirty + " تعديل في الانتظار", "App.save()") : "") +
+      "</div>";
+  },
+  s_tables() {
+    const names = Object.keys(S.T).filter(n => !HIDDEN_T(n)).sort((a, b) => tl(a).localeCompare(tl(b), "ar"));
+    return '<h2>كل الجداول</h2><div class="list">' + names.map(n => '<div class="it" onclick="App.go(\'table\',{t:\'' + esc(n) + '\',q:\'\',p:0})"><div class="num" style="font-size:14px">' + nf(rows(n).length) + '</div><div class="body"><div class="t">' + esc(tl(n)) + '</div><div class="s">' + esc(n) + "</div></div></div>").join("") + "</div>";
+  },
+  s_table(a) {
+    const t = a.t, cs = cols(t), show = cs.filter(c => !c.auto).slice(0, 4);
+    let L = rows(t); const q = (a.q || "").trim().toLowerCase();
+    if (q) L = L.filter(r => cs.some(c => r[c.name] !== null && r[c.name] !== undefined && (c.type === "datetime" ? fdi(r[c.name]) : String(r[c.name])).toLowerCase().indexOf(q) >= 0));
+    const dc = cs.find(c => c.type === "datetime"); if (dc) L = L.slice().sort((x, y) => (D(y[dc.name]) || 0) - (D(x[dc.name]) || 0));
+    const per = 50, p = a.p || 0, pages = Math.max(1, Math.ceil(L.length / per));
+    let h = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button class="btn sec" onclick="App.go(\'tables\')">→</button><h2 style="margin:0;flex:1">' + esc(tl(t)) + '</h2><span class="muted">' + nf(L.length) + " سجل</span></div>";
+    h += '<div class="search"><input id="tq" value="' + esc(a.q || "") + '" placeholder="بحث في الجدول..." onkeydown="if(event.key===\'Enter\')App.go(\'table\',{t:S.arg.t,q:this.value,p:0})"><button class="btn" onclick="App.go(\'table\',{t:S.arg.t,q:$(\'#tq\').value,p:0})">بحث</button></div>';
+    h += '<div class="list">' + L.slice(p * per, p * per + per).map(r => '<div class="rec" onclick="App.viewRow(\'' + esc(t) + "','" + r._rid + '\')"><div class="d">' + show.slice(0, 2).map(c => esc(val(c, r[c.name]))).join(" • ") + '</div><div class="x">' + show.slice(2).map(c => fl(c.name) + ": " + esc(val(c, r[c.name]))).join(" • ") + "</div></div>").join("") + "</div>";
+    if (pages > 1) h += '<div class="pager"><button class="btn sec" ' + (p <= 0 ? "disabled" : "") + ' onclick="App.go(\'table\',{t:S.arg.t,q:S.arg.q,p:' + (p - 1) + '})">السابق</button><span class="muted">صفحة ' + (p + 1) + " من " + pages + '</span><button class="btn sec" ' + (p >= pages - 1 ? "disabled" : "") + ' onclick="App.go(\'table\',{t:S.arg.t,q:S.arg.q,p:' + (p + 1) + '})">التالي</button></div>';
+    return h;
+  },
+  after_table(a) { if (!S.editable) return; const f = $("#fab"); f.style.display = ""; f.onclick = () => this.edit(a.t, null, {}); },
+  viewRow(t, rid) {
+    if (S.editable) return this.edit(t, rid);
+    const r = rows(t).find(x => x._rid === rid); if (!r) return;
+    const cs = cols(t);
+    this.sheet('<h3>' + esc(tl(t)) + '</h3><dl class="kv">' + cs.map(c => "<dt>" + esc(fl(c.name)) + "</dt><dd>" + esc(val(c, r[c.name])) + "</dd>").join("") + '</dl><button class="btn sec block" onclick="this.closest(\'.sheet\').remove()">إغلاق</button>');
+  },
+
+  // ----- help
+  s_help() {
+    const db = rows("tblCP_Help");
+    const topics = [{ Title: "تطبيق الموبايل والملفات", Body: "• «الملفات» في الأعلى: تضيف ملف الحظيرة (.accdb) من Google Drive، ويمكنك إضافة أكثر من ملف والتنقل بينها، وتسميتها، وقفلها للقراءة فقط.\n• الصلاحيات تتبع Google Drive: إذا كان حسابك على الموبايل يملك صلاحية التعديل يفتح الملف للتعديل، وإلا يفتح للقراءة فقط.\n• الإضافة برابط Google Drive تفتح الملف للقراءة فقط (يجب أن يكون الرابط مشاركاً).\n• بعد أي إضافة أو تعديل يظهر زر «حفظ (عدد)» في الأعلى: اضغطه لرفع التعديلات إلى الملف على Google Drive.\n• قبل الحفظ يتأكد التطبيق أن الملف لم يتغير من جهاز آخر؛ وإذا تغيّر لا يكتب فوقه، ويعرض الحفظ كنسخة جديدة.\n• التطبيق يحتفظ بنسخة من الملف قبل كل حفظ على الموبايل.\n• مهم: لا تعدّل نفس الملف من Access على الكمبيوتر ومن الموبايل في نفس الوقت." },
+      { Title: "الإضافة والتعديل", Body: "• في ملف الحيوان: زر + الذهبي يضيف سجلاً في الصفحة المفتوحة (ولادة، تلقيح، لبن، وزن، حالة تناسلية، مولود جديد) ويملأ رقم الحيوان والنوع والتاريخ تلقائياً.\n• اضغط على أي سجل لتعديله أو حذفه.\n• زر «تعديل» في أعلى ملف الحيوان لتعديل بياناته الأساسية (الحالة، البيع، التحصينات...).\n• «المزيد ← كل الجداول»: إضافة وتعديل وحذف في أي جدول (المبيعات، الأدوية، العمالة...).\n• عند إضافة سجل لحيوان غير موجود في جدول الحيوانات يرفض البرنامج الحفظ (حفاظاً على العلاقات بين الجداول)." }]
+      .concat(db.length ? db.map(x => ({ Title: x.Title, Body: x.Body })) : []);
+    const i = S.seg.help || 0, tp = topics[i] || topics[0];
+    return '<h2>شرح البرنامج</h2><div class="seg">' + topics.map((x, j) => '<button class="' + (j === i ? "on" : "") + '" onclick="S.seg.help=' + j + ';App.go(\'help\')">' + esc(x.Title) + "</button>").join("") + '</div><div class="card help"><h4>' + esc(tp.Title) + "</h4><p>" + esc(tp.Body) + '</p></div><div class="card" style="text-align:center"><b>إدارة الحظيرة — Cowshed</b><div class="muted">إصدار التطبيق ' + APP_VER + (BR && BR.appVersion ? " (" + esc(BR.appVersion()) + ")" : "") + " • " + (BR ? "أندرويد" : "نسخة الكمبيوتر") + "</div></div>";
+  },
+
+  // ----- editor
+  sheet(html) { const d = document.createElement("div"); d.className = "sheet"; d.innerHTML = '<div class="pane">' + html + "</div>"; d.addEventListener("click", e => { if (e.target === d) d.remove(); }); document.body.appendChild(d); return d; },
+  lookups(name) {
+    const uniq = (t, f) => [...new Set(rows(t).map(r => r[f]).filter(v => v !== null && v !== undefined && v !== ""))];
+    if (name === "Case") return { sel: uniq("Farm Informations", "Case") };
+    if (name === "CowType" || name === "Cow Type") return { sel: uniq("Type", "Type").length ? uniq("Type", "Type") : [FEM, MALE] };
+    if (name === "السلالة") return { list: uniq("السلالة", "السلالة") };
+    if (name === "Medicine Name") return { list: uniq("Medicyne Name", "Medicyne Name") };
+    if (name === "Insemination/Server" || name === "Father") return { list: uniq(TB.semen, "Insemination Name").map(String) };
+    if (name === "Result") return { list: ["T", "F", "R", "N"] };
+    if (name === "Period") return { list: uniq(TB.w, "Period") };
+    if (["Delivery case", "Presentation", "Birth Type", "Calf Sex and Identity", "Medicine Type", "Jop", "Genital Case"].includes(name)) return { list: [...new Set(Object.values(S.T).flatMap(x => x.cols.some(c => c.name === name) ? x.rows.map(r => r[name]) : []).filter(Boolean))].slice(0, 60) };
+    return null;
+  },
+  edit(t, rid, preset) {
+    if (!S.editable) return this.viewRow(t, rid);
+    const r = rid !== null && rid !== undefined ? rows(t).find(x => x._rid === rid) : null;
+    const v = r || preset || {};
+    const cs = cols(t).filter(c => !c.auto);
+    const inp = c => {
+      const id = "e_" + cs.indexOf(c), cur = v[c.name], lk = this.lookups(c.name);
+      if (c.type === "boolean") return '<div class="fld chk"><input type="checkbox" id="' + id + '"' + (cur ? " checked" : "") + '><label for="' + id + '">' + esc(fl(c.name)) + "</label></div>";
+      let field;
+      if (c.type === "datetime") { const d = D(cur); const isTime = /Time/.test(c.name); field = '<input type="' + (isTime ? "time" : "date") + '" id="' + id + '" value="' + (d ? (isTime ? String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : fdi(d)) : "") + '">'; }
+      else if (lk && lk.sel) field = '<select id="' + id + '"><option value=""></option>' + lk.sel.map(o => "<option" + (o == cur ? " selected" : "") + ">" + esc(o) + "</option>").join("") + "</select>";
+      else if (c.type === "memo") field = '<textarea id="' + id + '" rows="3">' + esc(cur) + "</textarea>";
+      else field = '<input id="' + id + '" ' + (c.type === "long" || c.type === "double" ? 'type="number" inputmode="decimal" step="any"' : 'type="text"') + ' value="' + esc(cur) + '"' + (lk && lk.list ? ' list="dl_' + id + '"' : "") + ">" + (lk && lk.list ? '<datalist id="dl_' + id + '">' + lk.list.map(o => '<option value="' + esc(o) + '">').join("") + "</datalist>" : "");
+      return '<div class="fld"><label for="' + id + '">' + esc(fl(c.name)) + "</label>" + field + "</div>";
+    };
+    const bools = cs.filter(c => c.type === "boolean"), others = cs.filter(c => c.type !== "boolean");
+    const sh = this.sheet("<h3>" + (r ? "تعديل" : "إضافة") + " — " + esc(tl(t)) + "</h3>" + others.map(inp).join("") + (bools.length ? '<div class="card"><div class="grid2">' + bools.map(inp).join("") + "</div></div>" : "") +
+      '<button class="btn block" id="eSave">' + (r ? "حفظ التعديل" : "إضافة") + "</button>" + (r ? '<button class="btn danger block" id="eDel">حذف السجل</button>' : "") + '<button class="btn sec block" onclick="this.closest(\'.sheet\').remove()">إلغاء</button>');
+    sh.querySelector("#eSave").onclick = () => {
+      const out = {};
+      cs.forEach((c, i) => {
+        const el = sh.querySelector("#e_" + i);
+        if (c.type === "boolean") out[c.name] = el.checked;
+        else if (el.value === "") out[c.name] = null;
+        else if (c.type === "datetime") out[c.name] = /Time/.test(c.name) ? "1899-12-30T" + el.value + ":00" : el.value + "T00:00:00";
+        else if (c.type === "long") out[c.name] = Math.round(Number(el.value));
+        else if (c.type === "double") out[c.name] = Number(el.value);
+        else out[c.name] = el.value;
+      });
+      this.commit(t, r ? r._rid : null, out, sh);
+    };
+    if (r) sh.querySelector("#eDel").onclick = () => { if (confirm("حذف هذا السجل نهائياً؟")) this.commit(t, r._rid, null, sh, true); };
+  },
+  commit(t, rid, data, sh, del) {
+    let res;
+    if (BR) {
+      res = JSON.parse(del ? BR.deleteRow(t, rid) : rid !== null ? BR.updateRow(t, rid, JSON.stringify(data)) : BR.insertRow(t, JSON.stringify(data)));
+    } else {
+      res = { ok: true, row: Object.assign({}, data, { _rid: rid !== null ? rid : "n" + Date.now() }) };
+    }
+    if (!res.ok) { toast("لم يتم الحفظ: " + (res.error || ""), 5000); return; }
+    const L = S.T[t].rows;
+    if (del) S.T[t].rows = L.filter(x => x._rid !== rid);
+    else {
+      const row = res.row; for (const c of S.T[t].cols) if (c.type === "datetime" && row[c.name]) row[c.name] = D(row[c.name]);
+      const i = L.findIndex(x => x._rid === rid); if (i >= 0 && rid !== null) L[i] = row; else L.push(row);
+      if (res.newRid && rid !== null) { /* row id changed */ }
+    }
+    if (t === TB.cows) S._ci = null;
+    S.dirty = res.pending !== undefined ? res.pending : S.dirty + 1;
+    sh.remove(); this.header(); toast(del ? "تم الحذف — اضغط «حفظ» لرفعه إلى Google Drive" : "تم — اضغط «حفظ» في الأعلى لرفع التعديلات إلى Google Drive", 3000);
+    this.go(S.screen, S.arg);
+  },
+  save() { if (!BR) { toast("الحفظ متاح في تطبيق الأندرويد"); return; } loading(true, "جاري الحفظ في Google Drive..."); BR.save(); }
+};
+function val(c, v) { if (v === null || v === undefined || v === "") return "-"; if (c.type === "datetime") return /Time/.test(c.name) ? (D(v) ? String(D(v).getHours()).padStart(2, "0") + ":" + String(D(v).getMinutes()).padStart(2, "0") : "-") : fd(v); if (c.type === "boolean") return v ? "✓" : "✗"; return String(v); }
+window.App = App; window.Files = Files; window.S = S; window.TB = TB;
+App.init();
+</script>
+</body>
+</html>
