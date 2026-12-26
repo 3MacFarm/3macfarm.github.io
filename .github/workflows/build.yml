@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack project zip (if uploaded as zip)
+        run: if [ -f 3MacFarm-project.zip ]; then unzip -o -q 3MacFarm-project.zip; fi; ls
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -67,3 +69,4 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" out/*.apk out/3MacFarm-PC.zip --title "إدارة الحظيرة $GITHUB_REF_NAME" --notes-file release-notes.md
           fi
+
